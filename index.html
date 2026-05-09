@@ -1,0 +1,1594 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>LedgerLift — AI-Powered Cash Flow Clarity for Small Businesses</title>
+  <meta name="description" content="LedgerLift helps small businesses forecast cash flow, prevent overdrafts, and make smarter decisions with explainable AI insights." />
+  <style>
+    :root{
+      --bg: #0B1020;
+      --panel: rgba(255,255,255,.06);
+      --panel2: rgba(255,255,255,.09);
+      --text: rgba(255,255,255,.92);
+      --muted: rgba(255,255,255,.68);
+      --faint: rgba(255,255,255,.45);
+      --brand: #7C3AED; /* violet */
+      --brand2: #22C55E; /* green */
+      --brand3: #06B6D4; /* cyan */
+      --danger: #EF4444;
+      --warn: #F59E0B;
+      --ok: #22C55E;
+      --shadow: 0 18px 60px rgba(0,0,0,.45);
+      --radius: 18px;
+      --radius2: 14px;
+      --border: 1px solid rgba(255,255,255,.10);
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+      --sans: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, "Apple Color Emoji", "Segoe UI Emoji";
+    }
+    *{ box-sizing: border-box; }
+    html, body{ height: 100%; }
+    body{
+      margin:0;
+      font-family: var(--sans);
+      color: var(--text);
+      background:
+        radial-gradient(1200px 800px at 10% 10%, rgba(124,58,237,.35), transparent 55%),
+        radial-gradient(900px 700px at 90% 15%, rgba(6,182,212,.28), transparent 55%),
+        radial-gradient(900px 900px at 70% 90%, rgba(34,197,94,.22), transparent 55%),
+        linear-gradient(180deg, #070A14 0%, #0B1020 35%, #0B1020 100%);
+      overflow-x: hidden;
+    }
+    a{ color: inherit; text-decoration: none; }
+    .container{ width:min(1180px, calc(100% - 48px)); margin: 0 auto; }
+    .topbar{
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      backdrop-filter: blur(14px);
+      background: rgba(8,12,25,.56);
+      border-bottom: 1px solid rgba(255,255,255,.08);
+    }
+    .topbar-inner{
+      display:flex; align-items:center; justify-content:space-between;
+      padding: 14px 0;
+      gap: 14px;
+    }
+    .brand{
+      display:flex; align-items:center; gap: 10px;
+      font-weight: 760;
+      letter-spacing: .2px;
+    }
+    .logo{
+      width: 38px; height: 38px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, rgba(124,58,237,.95), rgba(6,182,212,.95));
+      box-shadow: 0 10px 24px rgba(124,58,237,.22);
+      position: relative;
+      overflow:hidden;
+    }
+    .logo:before{
+      content:"";
+      position:absolute; inset:-40%;
+      background: radial-gradient(circle at 35% 25%, rgba(255,255,255,.8), transparent 35%),
+                  radial-gradient(circle at 70% 70%, rgba(255,255,255,.35), transparent 45%);
+      transform: rotate(20deg);
+      opacity:.7;
+    }
+    .nav{
+      display:flex; align-items:center; gap: 18px;
+      color: var(--muted);
+      font-weight: 560;
+      font-size: 14px;
+    }
+    .nav a{
+      padding: 8px 10px;
+      border-radius: 10px;
+      transition: .2s ease;
+    }
+    .nav a:hover{ background: rgba(255,255,255,.06); color: var(--text); }
+    .actions{ display:flex; gap: 10px; align-items:center; }
+    .btn{
+      border: var(--border);
+      background: rgba(255,255,255,.05);
+      color: var(--text);
+      padding: 10px 12px;
+      border-radius: 12px;
+      font-weight: 650;
+      font-size: 14px;
+      cursor:pointer;
+      transition: .2s ease;
+      display:inline-flex;
+      align-items:center;
+      gap: 8px;
+      user-select:none;
+    }
+    .btn:hover{ transform: translateY(-1px); background: rgba(255,255,255,.08); }
+    .btn:active{ transform: translateY(0px); }
+    .btn.primary{
+      border: 1px solid rgba(124,58,237,.35);
+      background: linear-gradient(135deg, rgba(124,58,237,.95), rgba(6,182,212,.80));
+      box-shadow: 0 12px 26px rgba(124,58,237,.18);
+    }
+    .btn.primary:hover{ filter: brightness(1.05); }
+    .btn.ghost{
+      background: transparent;
+      border: 1px solid rgba(255,255,255,.12);
+      color: var(--text);
+    }
+    .pill{
+      display:inline-flex; align-items:center; gap:8px;
+      font-size: 12px;
+      color: rgba(255,255,255,.78);
+      background: rgba(255,255,255,.06);
+      border: 1px solid rgba(255,255,255,.10);
+      padding: 7px 10px;
+      border-radius: 999px;
+      width: fit-content;
+    }
+    .dot{
+      width: 8px; height: 8px; border-radius: 99px;
+      background: linear-gradient(135deg, var(--brand2), var(--brand3));
+      box-shadow: 0 0 0 4px rgba(34,197,94,.12);
+    }
+
+    /* Hero */
+    .hero{
+      padding: 54px 0 24px;
+    }
+    .hero-grid{
+      display:grid;
+      grid-template-columns: 1.15fr .85fr;
+      gap: 22px;
+      align-items: stretch;
+    }
+    h1{
+      margin: 14px 0 10px;
+      font-size: clamp(34px, 4vw, 54px);
+      line-height: 1.04;
+      letter-spacing: -0.9px;
+    }
+    .lead{
+      margin: 0 0 18px;
+      color: var(--muted);
+      font-size: 16.5px;
+      line-height: 1.55;
+      max-width: 58ch;
+    }
+    .hero-card{
+      background: linear-gradient(180deg, rgba(255,255,255,.08), rgba(255,255,255,.05));
+      border: 1px solid rgba(255,255,255,.12);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 16px;
+      position: relative;
+      overflow:hidden;
+      min-height: 340px;
+    }
+    .hero-card:before{
+      content:"";
+      position:absolute;
+      inset: -2px;
+      background:
+        radial-gradient(600px 260px at 20% 10%, rgba(124,58,237,.22), transparent 60%),
+        radial-gradient(520px 220px at 80% 30%, rgba(6,182,212,.18), transparent 55%),
+        radial-gradient(520px 260px at 60% 100%, rgba(34,197,94,.14), transparent 60%);
+      pointer-events:none;
+      opacity: .9;
+    }
+    .hero-card > *{ position: relative; z-index: 1; }
+    .hero-metrics{
+      display:grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-top: 10px;
+    }
+    .metric{
+      border: 1px solid rgba(255,255,255,.10);
+      background: rgba(0,0,0,.12);
+      border-radius: 14px;
+      padding: 12px;
+    }
+    .metric .k{
+      font-size: 12px; color: var(--faint); letter-spacing: .2px;
+    }
+    .metric .v{
+      margin-top: 6px;
+      font-size: 18px;
+      font-weight: 760;
+    }
+    .metric .s{
+      margin-top: 6px;
+      font-size: 12px;
+      color: var(--muted);
+      line-height: 1.35;
+    }
+
+    .hero-left{
+      padding: 8px 0;
+    }
+    .hero-cta{
+      display:flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin: 14px 0 10px;
+    }
+    .fineprint{
+      color: var(--faint);
+      font-size: 12px;
+      line-height: 1.45;
+      margin-top: 8px;
+    }
+
+    /* Sections */
+    section{ padding: 26px 0; }
+    .section-title{
+      font-size: 14px;
+      color: rgba(255,255,255,.86);
+      letter-spacing: .12em;
+      text-transform: uppercase;
+      margin: 0 0 12px;
+    }
+    .section-head{
+      display:flex;
+      align-items:flex-end;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 14px;
+    }
+    .h2{
+      font-size: 26px;
+      margin: 0;
+      letter-spacing: -0.4px;
+    }
+    .sub{
+      color: var(--muted);
+      margin: 0;
+      max-width: 70ch;
+      line-height: 1.55;
+    }
+
+    .grid3{
+      display:grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 14px;
+    }
+    .card{
+      background: rgba(255,255,255,.05);
+      border: 1px solid rgba(255,255,255,.10);
+      border-radius: var(--radius);
+      padding: 16px;
+      box-shadow: 0 10px 34px rgba(0,0,0,.22);
+    }
+    .card h3{ margin: 8px 0 6px; font-size: 16px; }
+    .card p{ margin: 0; color: var(--muted); line-height: 1.55; font-size: 14px; }
+    .icon{
+      width: 40px; height: 40px;
+      border-radius: 14px;
+      background: rgba(255,255,255,.06);
+      border: 1px solid rgba(255,255,255,.10);
+      display:grid; place-items:center;
+    }
+    .icon svg{ width: 22px; height: 22px; opacity: .92; }
+
+    /* Demo app */
+    .demo-wrap{
+      display:grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+      align-items: stretch;
+    }
+    .demo{
+      background: linear-gradient(180deg, rgba(255,255,255,.07), rgba(255,255,255,.04));
+      border: 1px solid rgba(255,255,255,.12);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      overflow:hidden;
+    }
+    .demo-header{
+      padding: 14px 16px;
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap: 10px;
+      border-bottom: 1px solid rgba(255,255,255,.10);
+      background: rgba(255,255,255,.04);
+    }
+    .demo-header .title{
+      display:flex; flex-direction: column; gap: 2px;
+    }
+    .demo-header .title strong{ font-size: 14px; }
+    .demo-header .title span{ font-size: 12px; color: var(--muted); }
+    .demo-body{
+      padding: 16px;
+    }
+    .form{
+      display:grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+    label{
+      font-size: 12px;
+      color: rgba(255,255,255,.72);
+      display:block;
+      margin-bottom: 6px;
+    }
+    input, select{
+      width: 100%;
+      padding: 11px 12px;
+      border-radius: 12px;
+      border: 1px solid rgba(255,255,255,.12);
+      background: rgba(0,0,0,.18);
+      color: var(--text);
+      outline: none;
+      transition: .2s ease;
+      font-size: 14px;
+    }
+    input:focus, select:focus{
+      border-color: rgba(124,58,237,.55);
+      box-shadow: 0 0 0 4px rgba(124,58,237,.16);
+    }
+    .span2{ grid-column: span 2; }
+    .row{
+      display:flex; gap: 10px; flex-wrap: wrap;
+      align-items:center; justify-content: space-between;
+    }
+    .mini{
+      font-size: 12px; color: var(--muted); line-height: 1.35;
+    }
+
+    .insights{
+      display:grid;
+      grid-template-columns: 1fr;
+      gap: 10px;
+      margin-top: 10px;
+    }
+    .insight{
+      border: 1px solid rgba(255,255,255,.10);
+      background: rgba(0,0,0,.16);
+      border-radius: 14px;
+      padding: 12px;
+      display:flex;
+      gap: 10px;
+      align-items:flex-start;
+    }
+    .badge{
+      min-width: 34px; height: 34px; border-radius: 12px;
+      display:grid; place-items:center;
+      font-family: var(--mono);
+      font-size: 12px;
+      border: 1px solid rgba(255,255,255,.12);
+      background: rgba(255,255,255,.06);
+      color: rgba(255,255,255,.9);
+    }
+    .badge.ok{ background: rgba(34,197,94,.12); border-color: rgba(34,197,94,.25); }
+    .badge.warn{ background: rgba(245,158,11,.12); border-color: rgba(245,158,11,.25); }
+    .badge.bad{ background: rgba(239,68,68,.12); border-color: rgba(239,68,68,.25); }
+    .insight strong{ display:block; font-size: 13px; margin-bottom: 2px; }
+    .insight span{ display:block; color: var(--muted); font-size: 12.5px; line-height: 1.4; }
+
+    .chart{
+      margin-top: 12px;
+      border: 1px solid rgba(255,255,255,.10);
+      background: rgba(0,0,0,.14);
+      border-radius: 14px;
+      padding: 12px;
+    }
+    .chart-top{
+      display:flex; justify-content: space-between; align-items: baseline; gap: 10px;
+      margin-bottom: 10px;
+    }
+    .chart-top .left strong{ font-size: 13px; }
+    .chart-top .left div{ font-size: 12px; color: var(--muted); margin-top: 2px; }
+    .chart-top .right{
+      text-align:right;
+      font-size: 12px;
+      color: var(--muted);
+    }
+    .bars{
+      display:grid;
+      grid-template-columns: repeat(12, 1fr);
+      gap: 8px;
+      align-items:end;
+      height: 140px;
+      padding: 6px 2px 2px;
+    }
+    .bar{
+      border-radius: 10px;
+      background: rgba(255,255,255,.10);
+      position:relative;
+      overflow:hidden;
+      border: 1px solid rgba(255,255,255,.10);
+    }
+    .bar .fill{
+      position:absolute;
+      left:0; right:0; bottom:0;
+      height: 60%;
+      background: linear-gradient(180deg, rgba(34,197,94,.85), rgba(6,182,212,.55));
+    }
+    .bar.neg .fill{
+      background: linear-gradient(180deg, rgba(239,68,68,.88), rgba(245,158,11,.55));
+    }
+    .bar .lbl{
+      position:absolute;
+      top: -18px;
+      left: 50%;
+      transform: translateX(-50%);
+      font-size: 10px;
+      color: rgba(255,255,255,.70);
+      white-space: nowrap;
+    }
+    .bar .val{
+      position:absolute;
+      bottom: 6px;
+      left: 50%;
+      transform: translateX(-50%);
+      font-size: 10px;
+      color: rgba(255,255,255,.78);
+      font-family: var(--mono);
+      padding: 2px 6px;
+      border-radius: 999px;
+      background: rgba(0,0,0,.25);
+      border: 1px solid rgba(255,255,255,.10);
+    }
+
+    /* Pricing */
+    .pricing{
+      display:grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 14px;
+      align-items: stretch;
+    }
+    .price{
+      position: relative;
+      overflow:hidden;
+    }
+    .price.featured{
+      border-color: rgba(124,58,237,.35);
+      background: linear-gradient(180deg, rgba(124,58,237,.18), rgba(255,255,255,.05));
+    }
+    .tag{
+      position:absolute;
+      top: 14px; right: 14px;
+      background: rgba(124,58,237,.22);
+      border: 1px solid rgba(124,58,237,.35);
+      color: rgba(255,255,255,.90);
+      font-size: 12px;
+      padding: 6px 10px;
+      border-radius: 999px;
+    }
+    .price h3{ margin: 0 0 8px; font-size: 16px; }
+    .money{
+      font-size: 34px; font-weight: 850;
+      letter-spacing: -0.8px;
+      margin: 0 0 4px;
+    }
+    .per{ color: var(--muted); font-size: 13px; margin: 0 0 12px; }
+    ul{ margin: 10px 0 0; padding: 0 0 0 18px; color: var(--muted); }
+    li{ margin: 7px 0; font-size: 13.5px; line-height: 1.45; }
+
+    /* Footer */
+    footer{
+      padding: 30px 0 46px;
+      color: var(--muted);
+    }
+    .footer-grid{
+      display:grid;
+      grid-template-columns: 1.2fr .8fr;
+      gap: 14px;
+      align-items:start;
+      padding-top: 18px;
+      border-top: 1px solid rgba(255,255,255,.08);
+    }
+    .footnote{
+      font-size: 12px;
+      color: rgba(255,255,255,.52);
+      line-height: 1.55;
+      margin-top: 10px;
+    }
+    .footer-links{
+      display:grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+    .footer-links a{
+      padding: 10px 12px;
+      border-radius: 12px;
+      border: 1px solid rgba(255,255,255,.08);
+      background: rgba(255,255,255,.04);
+      color: rgba(255,255,255,.78);
+      font-size: 13px;
+    }
+    .footer-links a:hover{ background: rgba(255,255,255,.06); color: var(--text); }
+
+    /* Modal */
+    .modal-overlay{
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,.55);
+      display:none;
+      align-items:center;
+      justify-content:center;
+      padding: 18px;
+      z-index: 100;
+    }
+    .modal{
+      width: min(760px, 100%);
+      border-radius: 18px;
+      background: rgba(12,16,32,.92);
+      border: 1px solid rgba(255,255,255,.12);
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(14px);
+      overflow:hidden;
+    }
+    .modal-head{
+      padding: 14px 16px;
+      display:flex;
+      justify-content: space-between;
+      align-items:center;
+      gap: 10px;
+      border-bottom: 1px solid rgba(255,255,255,.10);
+      background: rgba(255,255,255,.04);
+    }
+    .modal-head strong{ font-size: 14px; }
+    .modal-body{ padding: 16px; }
+    .modal-grid{
+      display:grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+    }
+    .kbd{
+      font-family: var(--mono);
+      font-size: 12px;
+      padding: 2px 6px;
+      border-radius: 8px;
+      border: 1px solid rgba(255,255,255,.12);
+      background: rgba(0,0,0,.18);
+      color: rgba(255,255,255,.85);
+    }
+    .toast{
+      position: fixed;
+      left: 50%;
+      bottom: 18px;
+      transform: translateX(-50%);
+      background: rgba(12,16,32,.92);
+      border: 1px solid rgba(255,255,255,.12);
+      border-radius: 999px;
+      padding: 10px 14px;
+      color: rgba(255,255,255,.88);
+      box-shadow: 0 16px 50px rgba(0,0,0,.45);
+      display:none;
+      z-index: 150;
+      font-size: 13px;
+    }
+
+    /* Responsive */
+    @media (max-width: 980px){
+      .hero-grid{ grid-template-columns: 1fr; }
+      .demo-wrap{ grid-template-columns: 1fr; }
+      .grid3{ grid-template-columns: 1fr; }
+      .pricing{ grid-template-columns: 1fr; }
+      .modal-grid{ grid-template-columns: 1fr; }
+      .nav{ display:none; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="container">
+      <div class="topbar-inner">
+        <a class="brand" href="#top" aria-label="LedgerLift Home">
+          <div class="logo" aria-hidden="true"></div>
+          <div>
+            <div style="display:flex; align-items:baseline; gap:8px;">
+              <span style="font-size:15px;">LedgerLift</span>
+              <span style="font-size:12px; color:rgba(255,255,255,.62); font-weight:650;">FinTech</span>
+            </div>
+            <div style="font-size:12px; color:rgba(255,255,255,.58); font-weight:560;">Cash flow clarity, not spreadsheets</div>
+          </div>
+        </a>
+
+        <nav class="nav" aria-label="Primary">
+          <a href="#product">Product</a>
+          <a href="#demo">Demo</a>
+          <a href="#pricing">Pricing</a>
+          <a href="#security">Security</a>
+          <a href="#faq">FAQ</a>
+        </nav>
+
+        <div class="actions">
+          <button class="btn ghost" id="openModalBtn" title="Opens a sample investor/press kit">Press Kit</button>
+          <a class="btn primary" href="#demo" title="Jump to demo app">
+            <span>Try Demo</span>
+            <span aria-hidden="true" style="opacity:.9;">→</span>
+          </a>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main id="top">
+    <div class="container">
+      <section class="hero">
+        <div class="hero-grid">
+          <div class="hero-left">
+            <div class="pill"><span class="dot"></span><span><strong style="font-weight:760;">New:</strong> “Overdraft Early Warning” + vendor payment planner</span></div>
+            <h1>AI-powered cash flow forecasting that explains itself.</h1>
+            <p class="lead">
+              LedgerLift helps small businesses see the next 90 days of cash flow, spot risk weeks in advance,
+              and choose the best move (delay a bill, accelerate invoices, or use a credit line) — with clear, auditable reasoning.
+            </p>
+
+            <div class="hero-cta">
+              <a class="btn primary" href="#demo">Launch Demo Forecast</a>
+              <button class="btn" id="fillSampleBtn">Load Sample Data</button>
+              <a class="btn ghost" href="#pricing">View Pricing</a>
+            </div>
+
+            <div class="fineprint">
+              Demo is a toy model for class purposes (no real bank connections). In a real product, LedgerLift would connect via secure Open Banking providers and produce explainable forecasts.
+            </div>
+          </div>
+
+          <aside class="hero-card" aria-label="Snapshot">
+            <div class="row" style="margin-bottom: 10px;">
+              <div>
+                <div style="font-weight:800; letter-spacing:-.2px;">Forecast Snapshot</div>
+                <div class="mini">Quick health checks based on your inputs</div>
+              </div>
+              <div class="pill" style="background: rgba(0,0,0,.14);">
+                <span style="width:8px;height:8px;border-radius:99px;background:rgba(255,255,255,.65);"></span>
+                <span style="font-size:12px;color:rgba(255,255,255,.75);">90-day view</span>
+              </div>
+            </div>
+
+            <div class="hero-metrics">
+              <div class="metric">
+                <div class="k">Projected lowest balance</div>
+                <div class="v" id="metricLow">$—</div>
+                <div class="s" id="metricLowHint">Enter numbers in the demo to compute.</div>
+              </div>
+              <div class="metric">
+                <div class="k">Overdraft risk</div>
+                <div class="v" id="metricRisk">—</div>
+                <div class="s" id="metricRiskHint">Risk score updates instantly.</div>
+              </div>
+              <div class="metric">
+                <div class="k">Recommended action</div>
+                <div class="v" id="metricAction">—</div>
+                <div class="s" id="metricActionHint">We explain why we suggest it.</div>
+              </div>
+              <div class="metric">
+                <div class="k">Confidence</div>
+                <div class="v" id="metricConf">—</div>
+                <div class="s" id="metricConfHint">Based on volatility & buffer.</div>
+              </div>
+            </div>
+
+            <div class="chart" style="margin-top: 14px;">
+              <div class="chart-top">
+                <div class="left">
+                  <strong>Monthly net cash impact (toy)</strong>
+                  <div>Positive bars = surplus, negative = shortfall</div>
+                </div>
+                <div class="right">
+                  <div id="chartSummary">Waiting for inputs…</div>
+                  <div style="margin-top:2px; color: rgba(255,255,255,.52);">Demo only</div>
+                </div>
+              </div>
+              <div class="bars" id="bars" aria-label="Forecast bars chart"></div>
+            </div>
+          </aside>
+        </div>
+      </section>
+
+      <section id="product">
+        <div class="section-head">
+          <div>
+            <div class="section-title">Product</div>
+            <h2 class="h2">From “What happened?” to “What should I do next?”</h2>
+          </div>
+          <p class="sub">
+            LedgerLift is built for founders and operators who live in Stripe, Square, QuickBooks, and a business checking account —
+            but need one fast view of runway and risk.
+          </p>
+        </div>
+
+        <div class="grid3">
+          <div class="card">
+            <div class="icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none">
+                <path d="M4 19V5" stroke="white" stroke-opacity=".9" stroke-width="2" stroke-linecap="round"/>
+                <path d="M8 17V9" stroke="white" stroke-opacity=".9" stroke-width="2" stroke-linecap="round"/>
+                <path d="M12 15V7" stroke="white" stroke-opacity=".9" stroke-width="2" stroke-linecap="round"/>
+                <path d="M16 13V11" stroke="white" stroke-opacity=".9" stroke-width="2" stroke-linecap="round"/>
+                <path d="M20 19V5" stroke="white" stroke-opacity=".9" stroke-width="2" stroke-linecap="round"/>
+              </svg>
+            </div>
+            <h3>Explainable forecasts</h3>
+            <p>Not just a line chart. LedgerLift surfaces the drivers (payroll, rent, subscription renewals, invoice timing) so you can trust the outcome.</p>
+          </div>
+          <div class="card">
+            <div class="icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none">
+                <path d="M12 3l9 4.5v6c0 5-3.8 9-9 10-5.2-1-9-5-9-10v-6L12 3z" stroke="white" stroke-opacity=".9" stroke-width="2" stroke-linejoin="round"/>
+                <path d="M9.5 12.3l1.7 1.7 3.8-4.1" stroke="white" stroke-opacity=".9" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+            </div>
+            <h3>Overdraft early warning</h3>
+            <p>Detects “danger weeks” before they happen. Get suggested moves like delaying a vendor payment or pulling forward invoicing.</p>
+          </div>
+          <div class="card">
+            <div class="icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none">
+                <path d="M7 7h10M7 12h6M7 17h10" stroke="white" stroke-opacity=".9" stroke-width="2" stroke-linecap="round"/>
+                <path d="M20 5v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2z" stroke="white" stroke-opacity=".9" stroke-width="2" stroke-linejoin="round"/>
+              </svg>
+            </div>
+            <h3>Policy-based playbooks</h3>
+            <p>Set your rules: never let balance drop below $X, cap credit usage, prioritize payroll. LedgerLift recommends actions aligned to your policy.</p>
+          </div>
+        </div>
+      </section>
+
+      <section id="demo">
+        <div class="section-head">
+          <div>
+            <div class="section-title">Demo application</div>
+            <h2 class="h2">Interactive Cash Flow Forecast (Toy App)</h2>
+          </div>
+          <p class="sub">
+            Enter your business basics and LedgerLift generates a 12-week forecast, a risk score, and a recommended action with rationale.
+          </p>
+        </div>
+
+        <div class="demo-wrap">
+          <div class="demo">
+            <div class="demo-header">
+              <div class="title">
+                <strong>Forecast Inputs</strong>
+                <span>All computations happen locally in your browser.</span>
+              </div>
+              <div style="display:flex; gap:10px; flex-wrap: wrap; justify-content:flex-end;">
+                <button class="btn" id="randomizeBtn">Randomize</button>
+                <button class="btn primary" id="runBtn">Run Forecast</button>
+              </div>
+            </div>
+
+            <div class="demo-body">
+              <div class="form" aria-label="Forecast inputs form">
+                <div>
+                  <label for="startingBalance">Starting cash balance ($)</label>
+                  <input id="startingBalance" type="number" min="0" step="100" placeholder="e.g., 25000" />
+                </div>
+                <div>
+                  <label for="weeklyRevenue">Weekly revenue ($)</label>
+                  <input id="weeklyRevenue" type="number" min="0" step="100" placeholder="e.g., 8500" />
+                </div>
+                <div>
+                  <label for="weeklyExpenses">Weekly expenses ($)</label>
+                  <input id="weeklyExpenses" type="number" min="0" step="100" placeholder="e.g., 7800" />
+                </div>
+                <div>
+                  <label for="revenueVol">Revenue volatility</label>
+                  <select id="revenueVol">
+                    <option value="0.05">Low (±5%)</option>
+                    <option value="0.12" selected>Medium (±12%)</option>
+                    <option value="0.22">High (±22%)</option>
+                  </select>
+                </div>
+
+                <div>
+                  <label for="invoiceDelay">Avg. invoice delay</label>
+                  <select id="invoiceDelay">
+                    <option value="0">0 weeks (instant)</option>
+                    <option value="1">1 week</option>
+                    <option value="2" selected>2 weeks</option>
+                    <option value="3">3 weeks</option>
+                    <option value="4">4 weeks</option>
+                  </select>
+                </div>
+                <div>
+                  <label for="vendorFlex">Vendor payment flexibility</label>
+                  <select id="vendorFlex">
+                    <option value="0">None</option>
+                    <option value="0.10" selected>Some (10%)</option>
+                    <option value="0.18">High (18%)</option>
+                  </select>
+                </div>
+
+                <div class="span2">
+                  <label for="minimumBuffer">Minimum cash buffer policy ($)</label>
+                  <input id="minimumBuffer" type="number" min="0" step="100" placeholder="e.g., 8000" />
+                </div>
+              </div>
+
+              <div class="row">
+                <div class="mini">
+                  Tip: If you set a high buffer and high volatility, risk will increase and LedgerLift will recommend protective actions.
+                </div>
+                <div style="display:flex; gap:10px;">
+                  <button class="btn" id="resetBtn">Reset</button>
+                </div>
+              </div>
+
+              <div class="insights" id="insights" aria-label="Insights"></div>
+            </div>
+          </div>
+
+          <div class="demo">
+            <div class="demo-header">
+              <div class="title">
+                <strong>Results</strong>
+                <span>Forecast + rationale (toy “explainable AI” output).</span>
+              </div>
+              <div class="pill" title="This is a simulated model for class purposes.">
+                <span class="dot" style="background: linear-gradient(135deg, rgba(245,158,11,.95), rgba(239,68,68,.95)); box-shadow: 0 0 0 4px rgba(245,158,11,.12);"></span>
+                <span>Simulated</span>
+              </div>
+            </div>
+
+            <div class="demo-body">
+              <div class="chart">
+                <div class="chart-top">
+                  <div class="left">
+                    <strong>12-week cash balance forecast</strong>
+                    <div id="resultsSub" style="color:var(--muted); font-size:12px; margin-top:2px;">
+                      Run the forecast to visualize outcomes.
+                    </div>
+                  </div>
+                  <div class="right">
+                    <div><span class="kbd">Enter</span> to run</div>
+                    <div style="margin-top:2px; color: rgba(255,255,255,.52);">Local only</div>
+                  </div>
+                </div>
+                <div class="bars" id="bars2" aria-label="Cash balance bars chart"></div>
+              </div>
+
+              <div style="margin-top: 12px;">
+                <div class="card" style="padding:14px;">
+                  <div style="display:flex; justify-content: space-between; gap: 10px; align-items: baseline; flex-wrap: wrap;">
+                    <div>
+                      <div style="font-size:12px; color:rgba(255,255,255,.68); letter-spacing:.12em; text-transform: uppercase;">Decision</div>
+                      <div style="font-size:18px; font-weight:820; margin-top:3px;" id="decisionTitle">—</div>
+                    </div>
+                    <div style="text-align:right;">
+                      <div style="font-size:12px; color:rgba(255,255,255,.68); letter-spacing:.12em; text-transform: uppercase;">Risk score</div>
+                      <div style="font-size:18px; font-weight:820; margin-top:3px;" id="riskScore">—</div>
+                    </div>
+                  </div>
+                  <div style="margin-top: 10px; color: var(--muted); font-size: 13.5px; line-height: 1.5;" id="decisionWhy">
+                    — 
+                  </div>
+
+                  <div style="display:flex; gap:10px; flex-wrap: wrap; margin-top: 12px;">
+                    <button class="btn" id="copySummaryBtn">Copy Summary</button>
+                    <button class="btn primary" id="simulateActionBtn">Simulate Recommended Action</button>
+                  </div>
+                  <div class="footnote" id="actionNote" style="margin-top:10px;"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="pricing">
+        <div class="section-head">
+          <div>
+            <div class="section-title">Pricing</div>
+            <h2 class="h2">Simple plans for growing operators</h2>
+          </div>
+          <p class="sub">Transparent, predictable pricing. Upgrade when you need more connected accounts and policies.</p>
+        </div>
+
+        <div class="pricing">
+          <div class="card price">
+            <h3>Starter</h3>
+            <p class="money">$19</p>
+            <p class="per">per month • 1 business</p>
+            <div class="mini">For solo founders and side projects.</div>
+            <ul>
+              <li>12-week forecast + alerts</li>
+              <li>1 bank account connection (real product)</li>
+              <li>Basic policy (minimum buffer)</li>
+              <li>Email report export</li>
+            </ul>
+            <div style="margin-top: 14px;">
+              <a class="btn ghost" href="#demo">Try Demo</a>
+            </div>
+          </div>
+
+          <div class="card price featured">
+            <div class="tag">Most Popular</div>
+            <h3>Growth</h3>
+            <p class="money">$49</p>
+            <p class="per">per month • up to 3 businesses</p>
+            <div class="mini">For teams with recurring bills and payroll.</div>
+            <ul>
+              <li>90-day forecast + “danger week” map</li>
+              <li>Vendor payment planner</li>
+              <li>Explainable drivers & scenarios</li>
+              <li>Slack alerts (real product)</li>
+            </ul>
+            <div style="margin-top: 14px;">
+              <a class="btn primary" href="#demo">Run Forecast</a>
+            </div>
+          </div>
+
+          <div class="card price">
+            <h3>Finance Ops</h3>
+            <p class="money">$129</p>
+            <p class="per">per month • multi-entity</p>
+            <div class="mini">For operators managing multiple accounts.</div>
+            <ul>
+              <li>Multi-account consolidation</li>
+              <li>Policy playbooks & approvals</li>
+              <li>Audit trail for decisions</li>
+              <li>Priority support</li>
+            </ul>
+            <div style="margin-top: 14px;">
+              <button class="btn ghost" id="contactBtn">Contact Sales</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="security">
+        <div class="section-head">
+          <div>
+            <div class="section-title">Security</div>
+            <h2 class="h2">Built like financial software</h2>
+          </div>
+          <p class="sub">
+            This class demo stores nothing. A real LedgerLift would follow bank-grade security practices and provide transparent data handling.
+          </p>
+        </div>
+
+        <div class="grid3">
+          <div class="card">
+            <h3>Principle of least access</h3>
+            <p>Only the minimum permissions needed (read-only by default). Clear scopes, revocation, and access logs.</p>
+          </div>
+          <div class="card">
+            <h3>Explainability by design</h3>
+            <p>Every recommendation ships with “why,” “what could change,” and “what assumptions were used,” reducing black-box risk.</p>
+          </div>
+          <div class="card">
+            <h3>Privacy-first reporting</h3>
+            <p>Export summaries without exposing vendor names; share-only what investors or stakeholders actually need.</p>
+          </div>
+        </div>
+      </section>
+
+      <section id="faq">
+        <div class="section-head">
+          <div>
+            <div class="section-title">FAQ</div>
+            <h2 class="h2">Common questions</h2>
+          </div>
+          <p class="sub">Quick answers about the concept and this demo site.</p>
+        </div>
+
+        <div class="grid3">
+          <div class="card">
+            <h3>What’s novel about LedgerLift?</h3>
+            <p>Instead of “forecasting only,” LedgerLift focuses on <em>decision support</em>: it recommends actions aligned to your cash policy and explains the trade-offs.</p>
+          </div>
+          <div class="card">
+            <h3>Is this connected to real banks?</h3>
+            <p>No. This is a browser-only demo for a class project. The real product would integrate via Open Banking providers and accounting platforms.</p>
+          </div>
+          <div class="card">
+            <h3>Can I deploy this?</h3>
+            <p>Yes—upload this single HTML file as <span class="kbd">index.html</span> to GitHub Pages. No build tools required.</p>
+          </div>
+        </div>
+      </section>
+
+      <footer>
+        <div class="footer-grid">
+          <div>
+            <div style="display:flex; align-items:center; gap:10px;">
+              <div class="logo" aria-hidden="true" style="width:32px;height:32px;border-radius:11px;"></div>
+              <div>
+                <div style="font-weight:820;">LedgerLift</div>
+                <div style="font-size:12px; color: rgba(255,255,255,.58);">AI cash flow clarity for small businesses</div>
+              </div>
+            </div>
+            <div class="footnote">
+              © <span id="year"></span> LedgerLift (class project demo). This site is a fictional startup concept built for an academic assignment.
+              No financial advice. No data leaves your browser.
+            </div>
+          </div>
+          <div class="footer-links" aria-label="Footer links">
+            <a href="#demo">Demo</a>
+            <a href="#pricing">Pricing</a>
+            <a href="#security">Security</a>
+            <a href="#top" id="backTop">Back to top</a>
+          </div>
+        </div>
+      </footer>
+    </div>
+  </main>
+
+  <!-- Modal -->
+  <div class="modal-overlay" id="modalOverlay" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal">
+      <div class="modal-head">
+        <strong id="modalTitle">LedgerLift — Press / Investor Kit (Demo)</strong>
+        <button class="btn" id="closeModalBtn" aria-label="Close modal">Close</button>
+      </div>
+      <div class="modal-body">
+        <div class="modal-grid">
+          <div class="card" style="margin:0;">
+            <h3 style="margin-top:0;">One-liner</h3>
+            <p>LedgerLift is an explainable AI cash-flow co-pilot for small businesses that predicts danger weeks and recommends actions aligned to your cash policy.</p>
+            <div style="margin-top:12px;">
+              <button class="btn" id="copyOnelinerBtn">Copy one-liner</button>
+            </div>
+          </div>
+          <div class="card" style="margin:0;">
+            <h3 style="margin-top:0;">Target customers</h3>
+            <p>Owner-operators, small agencies, subscription businesses, and local services with irregular revenue but predictable bills.</p>
+            <div class="footnote">Ideal wedge: businesses that feel “profitable” but still get cash-crunched due to timing.</div>
+          </div>
+          <div class="card" style="margin:0;">
+            <h3 style="margin-top:0;">Why now</h3>
+            <p>AI makes forecasting cheap—but decision quality still depends on context, policies, and explainability. LedgerLift productizes that layer.</p>
+          </div>
+          <div class="card" style="margin:0;">
+            <h3 style="margin-top:0;">Business model</h3>
+            <p>SaaS subscription + optional premium insights (scenario packs) + partner revenue (invoice factoring / credit lines) with strict opt-in.</p>
+          </div>
+        </div>
+        <div class="footnote" style="margin-top:12px;">
+          Keyboard: press <span class="kbd">Esc</span> to close.
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    // ---------- Utilities ----------
+    const $ = (id) => document.getElementById(id);
+
+    const fmtMoney0 = (n) => {
+      if (!isFinite(n)) return "—";
+      const sign = n < 0 ? "-" : "";
+      const abs = Math.abs(n);
+      return sign + abs.toLocaleString(undefined, { style: "currency", currency: "USD", maximumFractionDigits: 0 });
+    };
+
+    const clamp = (x, a, b) => Math.min(b, Math.max(a, x));
+
+    function toast(msg){
+      const t = $("toast");
+      t.textContent = msg;
+      t.style.display = "block";
+      t.style.opacity = "0";
+      t.style.transform = "translateX(-50%) translateY(8px)";
+      requestAnimationFrame(() => {
+        t.style.transition = "opacity .2s ease, transform .2s ease";
+        t.style.opacity = "1";
+        t.style.transform = "translateX(-50%) translateY(0px)";
+      });
+      clearTimeout(window.__toastTimer);
+      window.__toastTimer = setTimeout(() => {
+        t.style.opacity = "0";
+        t.style.transform = "translateX(-50%) translateY(8px)";
+        setTimeout(() => t.style.display = "none", 220);
+      }, 1600);
+    }
+
+    async function copyText(text){
+      try{
+        await navigator.clipboard.writeText(text);
+        toast("Copied to clipboard");
+      }catch(e){
+        // Fallback
+        const ta = document.createElement("textarea");
+        ta.value = text;
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand("copy");
+        document.body.removeChild(ta);
+        toast("Copied to clipboard");
+      }
+    }
+
+    // ---------- Demo model (toy) ----------
+    function generateForecast({
+      startingBalance,
+      weeklyRevenue,
+      weeklyExpenses,
+      revenueVol,
+      invoiceDelayWeeks,
+      vendorFlex,
+      minimumBuffer
+    }){
+      const weeks = 12;
+
+      // Simulate revenue delayed: revenue "earned" now arrives after invoiceDelayWeeks
+      const earned = [];
+      for (let i=0;i<weeks;i++){
+        const noise = (Math.random()*2 - 1) * revenueVol; // +/- vol
+        earned.push(Math.max(0, weeklyRevenue * (1 + noise)));
+      }
+
+      // Cash receipts: shift earned by delay
+      const receipts = Array(weeks).fill(0);
+      for (let i=0;i<weeks;i++){
+        const j = i + invoiceDelayWeeks;
+        if (j < weeks) receipts[j] += earned[i];
+      }
+
+      // Expenses with some minor volatility; vendorFlex allows temporarily delaying portion of expenses
+      const expenses = [];
+      for (let i=0;i<weeks;i++){
+        const noise = (Math.random()*2 - 1) * 0.05; // +/-5% expense wiggle
+        expenses.push(Math.max(0, weeklyExpenses * (1 + noise)));
+      }
+
+      // Baseline balances
+      const baselineBalances = [];
+      let bal = startingBalance;
+      for (let w=0; w<weeks; w++){
+        const net = receipts[w] - expenses[w];
+        bal += net;
+        baselineBalances.push(bal);
+      }
+
+      const minBal = Math.min(startingBalance, ...baselineBalances);
+      const endBal = baselineBalances[weeks-1];
+
+      // Policy buffer & risk score
+      const bufferBreach = minimumBuffer > 0 ? (minimumBuffer - minBal) : 0;
+      const overdraftChanceProxy = minBal < 0 ? 1 : clamp(bufferBreach / Math.max(1, minimumBuffer), 0, 1);
+      const volatilityPenalty = clamp(revenueVol / 0.22, 0, 1) * 0.35;
+      const delayPenalty = clamp(invoiceDelayWeeks / 4, 0, 1) * 0.25;
+      const expensePressure = clamp((weeklyExpenses - weeklyRevenue) / Math.max(1, weeklyRevenue), -1, 1);
+      const pressurePenalty = clamp((expensePressure + 0.5) / 1.5, 0, 1) * 0.35; // more penalty if expenses >= revenue
+
+      let risk = overdraftChanceProxy * 0.55 + volatilityPenalty + delayPenalty + pressurePenalty;
+      risk = clamp(risk, 0, 1);
+      const riskScore = Math.round(risk * 100);
+
+      // Confidence (toy): higher when buffer is healthy and volatility is low
+      const bufferHealth = minimumBuffer > 0 ? clamp((minBal - minimumBuffer) / Math.max(1, minimumBuffer), -1, 1) : clamp(minBal / Math.max(1, startingBalance), -1, 1);
+      let confidence = 0.55 + (bufferHealth * 0.20) + (0.15 * (1 - clamp(revenueVol / 0.22, 0, 1)));
+      confidence = clamp(confidence, 0.18, 0.92);
+      const confPct = Math.round(confidence * 100);
+
+      // Decide action & simulate "action scenario"
+      let action = "Maintain course";
+      let why = [];
+      let scenario = null;
+
+      const netAvg = (weeklyRevenue - weeklyExpenses);
+      if (riskScore >= 72){
+        action = "Protect cash this month";
+        why.push("Forecast shows a high likelihood of dipping below your buffer (or negative).");
+        why.push("Invoice timing + volatility create a dangerous window; small changes can trigger an overdraft.");
+        scenario = "delayVendor";
+      } else if (riskScore >= 45){
+        action = "Tighten payments & accelerate receipts";
+        why.push("Risk is moderate: you may breach your buffer under normal volatility.");
+        why.push("Improving timing (faster invoicing/collections) reduces risk quickly.");
+        scenario = "accelerate";
+      } else {
+        if (netAvg > 0){
+          action = "Invest into growth (carefully)";
+          why.push("Cash buffer looks stable in the next 12 weeks.");
+          why.push("Consider reinvesting surplus while monitoring volatility.");
+          scenario = "invest";
+        } else {
+          action = "Reduce burn";
+          why.push("Even with low overdraft risk, your average weekly net is negative.");
+          why.push("Stabilize unit economics to avoid longer-term cash squeeze.");
+          scenario = "reduceBurn";
+        }
+      }
+
+      if (minimumBuffer > 0){
+        why.push(`Policy check: minimum buffer is ${fmtMoney0(minimumBuffer)}; projected low is ${fmtMoney0(minBal)}.`);
+      } else {
+        why.push(`Projected lowest balance is ${fmtMoney0(minBal)} (set a buffer policy for stronger guidance).`);
+      }
+
+      // Build an "action simulation" based on scenario
+      const actionBalances = baselineBalances.slice();
+      if (scenario === "delayVendor"){
+        // Delay a portion of expenses for the worst 2 weeks (vendorFlex)
+        const worstIdx = baselineBalances.indexOf(minBal);
+        const affectedWeeks = [Math.max(0, worstIdx-1), worstIdx].filter((v,i,a)=>a.indexOf(v)===i);
+        // Recompute with modified cashflows
+        let bal2 = startingBalance;
+        for (let w=0; w<weeks; w++){
+          let exp = expenses[w];
+          if (affectedWeeks.includes(w)){
+            exp = exp * (1 - vendorFlex); // delay portion
+          }
+          const net = receipts[w] - exp;
+          bal2 += net;
+          actionBalances[w] = bal2;
+        }
+      } else if (scenario === "accelerate"){
+        // Improve collections: reduce delay by 1 week (min 0)
+        const newDelay = Math.max(0, invoiceDelayWeeks - 1);
+        const receipts2 = Array(weeks).fill(0);
+        for (let i=0;i<weeks;i++){
+          const j = i + newDelay;
+          if (j < weeks) receipts2[j] += earned[i];
+        }
+        let bal2 = startingBalance;
+        for (let w=0; w<weeks; w++){
+          const net = receipts2[w] - expenses[w];
+          bal2 += net;
+          actionBalances[w] = bal2;
+        }
+      } else if (scenario === "reduceBurn"){
+        // Reduce weekly expenses by 6% (toy)
+        let bal2 = startingBalance;
+        for (let w=0; w<weeks; w++){
+          const net = receipts[w] - (expenses[w] * 0.94);
+          bal2 += net;
+          actionBalances[w] = bal2;
+        }
+      } else if (scenario === "invest"){
+        // Add a small weekly spend (marketing) of 3% expenses to attempt growth: revenue +2% from week 5 onward (toy)
+        const receipts3 = receipts.slice();
+        for (let w=4; w<weeks; w++){
+          receipts3[w] *= 1.02;
+        }
+        let bal2 = startingBalance;
+        for (let w=0; w<weeks; w++){
+          const net = receipts3[w] - (expenses[w] * 1.03);
+          bal2 += net;
+          actionBalances[w] = bal2;
+        }
+      }
+
+      const minActionBal = Math.min(startingBalance, ...actionBalances);
+      const endActionBal = actionBalances[weeks-1];
+
+      return {
+        weeks,
+        receipts,
+        expenses,
+        baselineBalances,
+        actionBalances,
+        minBal,
+        endBal,
+        minActionBal,
+        endActionBal,
+        riskScore,
+        confPct,
+        action,
+        why,
+        scenario
+      };
+    }
+
+    function renderBars(container, values, {
+      labelsPrefix = "W",
+      formatter = (v)=>Math.round(v),
+      valuePrefix = "",
+      showValues = true,
+      baseline = null
+    }={}){
+      container.innerHTML = "";
+      const n = values.length;
+      const minV = Math.min(...values, baseline ?? Infinity);
+      const maxV = Math.max(...values, baseline ?? -Infinity);
+      const range = Math.max(1, maxV - minV);
+
+      for (let i=0;i<n;i++){
+        const v = values[i];
+        const h = ((v - minV) / range) * 100; // 0..100
+        const bar = document.createElement("div");
+        bar.className = "bar" + (v < (baseline ?? 0) ? " neg" : "");
+        const fill = document.createElement("div");
+        fill.className = "fill";
+        fill.style.height = clamp(h, 4, 100) + "%";
+
+        const lbl = document.createElement("div");
+        lbl.className = "lbl";
+        lbl.textContent = `${labelsPrefix}${i+1}`;
+
+        const val = document.createElement("div");
+        val.className = "val";
+        val.textContent = valuePrefix + formatter(v);
+
+        bar.appendChild(lbl);
+        bar.appendChild(fill);
+        if (showValues) bar.appendChild(val);
+        container.appendChild(bar);
+      }
+    }
+
+    function insightItem(level, title, body){
+      const wrap = document.createElement("div");
+      wrap.className = "insight";
+      const badge = document.createElement("div");
+      badge.className = "badge " + (level || "");
+      badge.textContent = level === "ok" ? "OK" : level === "warn" ? "!" : level === "bad" ? "X" : "•";
+      const content = document.createElement("div");
+      const t = document.createElement("strong");
+      t.textContent = title;
+      const b = document.createElement("span");
+      b.textContent = body;
+      content.appendChild(t);
+      content.appendChild(b);
+      wrap.appendChild(badge);
+      wrap.appendChild(content);
+      return wrap;
+    }
+
+    function updateHeroMetrics(model){
+      if (!model){
+        $("metricLow").textContent = "$—";
+        $("metricRisk").textContent = "—";
+        $("metricAction").textContent = "—";
+        $("metricConf").textContent = "—";
+        $("metricLowHint").textContent = "Enter numbers in the demo to compute.";
+        $("metricRiskHint").textContent = "Risk score updates instantly.";
+        $("metricActionHint").textContent = "We explain why we suggest it.";
+        $("metricConfHint").textContent = "Based on volatility & buffer.";
+        $("chartSummary").textContent = "Waiting for inputs…";
+        return;
+      }
+
+      $("metricLow").textContent = fmtMoney0(model.minBal);
+      $("metricRisk").textContent = model.riskScore + "/100";
+      $("metricAction").textContent = model.action;
+      $("metricConf").textContent = model.confPct + "%";
+      $("metricLowHint").textContent = model.minBal < 0 ? "Below $0 at least once in forecast." : "Lowest projected point in 12 weeks.";
+      $("metricRiskHint").textContent = model.riskScore >= 72 ? "High risk — take action." : model.riskScore >= 45 ? "Moderate risk — monitor closely." : "Low risk — stable forecast.";
+      $("metricActionHint").textContent = model.scenario ? "Action includes a simulated scenario." : "No action scenario needed.";
+      $("metricConfHint").textContent = model.confPct >= 75 ? "High confidence." : model.confPct >= 55 ? "Medium confidence." : "Low confidence (volatile/tight buffer).";
+
+      // Render top chart as "monthly net cash impact" using 12 weeks grouped into 3 "months"
+      const m1 = (model.receipts.slice(0,4).reduce((a,b)=>a+b,0) - model.expenses.slice(0,4).reduce((a,b)=>a+b,0));
+      const m2 = (model.receipts.slice(4,8).reduce((a,b)=>a+b,0) - model.expenses.slice(4,8).reduce((a,b)=>a+b,0));
+      const m3 = (model.receipts.slice(8,12).reduce((a,b)=>a+b,0) - model.expenses.slice(8,12).reduce((a,b)=>a+b,0));
+      const vals = [m1,m2,m3, m1*0.15, m2*0.15, m3*0.15, m1*0.08, m2*0.08, m3*0.08, m1*0.05, m2*0.05, m3*0.05];
+
+      renderBars($("bars"), vals, {
+        labelsPrefix: "P",
+        formatter: (v)=> (Math.round(v/10)*10).toLocaleString(),
+        valuePrefix: "$",
+        showValues: true,
+        baseline: 0
+      });
+      $("chartSummary").textContent = `Projected 12-week end balance: ${fmtMoney0(model.endBal)}`;
+    }
+
+    function run(){
+      const startingBalance = Number($("startingBalance").value);
+      const weeklyRevenue = Number($("weeklyRevenue").value);
+      const weeklyExpenses = Number($("weeklyExpenses").value);
+      const revenueVol = Number($("revenueVol").value);
+      const invoiceDelayWeeks = Number($("invoiceDelay").value);
+      const vendorFlex = Number($("vendorFlex").value);
+      const minimumBuffer = Number($("minimumBuffer").value);
+
+      if (![startingBalance, weeklyRevenue, weeklyExpenses, revenueVol, invoiceDelayWeeks, vendorFlex, minimumBuffer].every(v => Number.isFinite(v))){
+        toast("Please fill all fields.");
+        return null;
+      }
+      if (startingBalance < 0 || weeklyRevenue < 0 || weeklyExpenses < 0 || minimumBuffer < 0){
+        toast("Values cannot be negative.");
+        return null;
+      }
+
+      const model = generateForecast({
+        startingBalance,
+        weeklyRevenue,
+        weeklyExpenses,
+        revenueVol,
+        invoiceDelayWeeks,
+        vendorFlex,
+        minimumBuffer
+      });
+
+      // Inputs-side insights
+      const insights = $("insights");
+      insights.innerHTML = "";
+
+      const net = weeklyRevenue - weeklyExpenses;
+      const policy = minimumBuffer;
+
+      const levelNet = net >= 0 ? "ok" : "warn";
+      insights.appendChild(insightItem(levelNet, "Unit cashflow (weekly)", `${net >= 0 ? "Surplus" : "Deficit"} of ${fmtMoney0(net)} per week on average.`));
+
+      const levelDelay = invoiceDelayWeeks >= 3 ? "warn" : invoiceDelayWeeks >= 1 ? "" : "ok";
+      insights.appendChild(insightItem(levelDelay, "Collections timing", invoiceDelayWeeks === 0
+        ? "Instant collections — best-case liquidity."
+        : `Revenue arrives ~${invoiceDelayWeeks} week(s) after earned.`));
+
+      const levelVol = revenueVol >= 0.20 ? "warn" : revenueVol >= 0.10 ? "" : "ok";
+      insights.appendChild(insightItem(levelVol, "Revenue volatility", `Modeled at ±${Math.round(revenueVol*100)}% per week.`));
+
+      const levelBuf = policy > 0 ? (startingBalance < policy ? "warn" : "ok") : "";
+      insights.appendChild(insightItem(levelBuf, "Cash buffer policy", policy > 0
+        ? `Minimum buffer set to ${fmtMoney0(policy)}.`
+        : "No buffer set — recommendations will be less protective."));
+
+      // Results-side
+      $("resultsSub").textContent = `Projected low: ${fmtMoney0(model.minBal)} • End: ${fmtMoney0(model.endBal)} • Confidence: ${model.confPct}%`;
+
+      // Chart 2: baseline balances
+      renderBars($("bars2"), model.baselineBalances, {
+        labelsPrefix: "W",
+        formatter: (v)=>Math.round(v).toLocaleString(),
+        valuePrefix: "$",
+        showValues: true,
+        baseline: 0
+      });
+
+      $("decisionTitle").textContent = model.action;
+      $("riskScore").textContent = model.riskScore + "/100";
+
+      const whyText = model.why.map(s => "• " + s).join("\n");
+      $("decisionWhy").textContent = whyText;
+
+      $("actionNote").textContent = model.scenario
+        ? "Click “Simulate Recommended Action” to compare the forecast with a simple scenario adjustment (toy)."
+        : "No action simulation available for this recommendation.";
+
+      updateHeroMetrics(model);
+      window.__lastModel = model;
+      return model;
+    }
+
+    function simulateAction(){
+      const model = window.__lastModel;
+      if (!model){
+        toast("Run a forecast first.");
+        return;
+      }
+      if (!model.scenario){
+        toast("No simulation for this recommendation.");
+        return;
+      }
+
+      // Replace chart with actionBalances view + show comparison in subtitle
+      renderBars($("bars2"), model.actionBalances, {
+        labelsPrefix: "W",
+        formatter: (v)=>Math.round(v).toLocaleString(),
+        valuePrefix: "$",
+        showValues: true,
+        baseline: 0
+      });
+
+      const improved = model.minActionBal - model.minBal;
+      const endDiff = model.endActionBal - model.endBal;
+
+      $("resultsSub").textContent =
+        `Scenario applied (${model.scenario}). Low: ${fmtMoney0(model.minActionBal)} (${improved>=0?"+":""}${fmtMoney0(improved)} vs baseline) • End: ${fmtMoney0(model.endActionBal)} (${endDiff>=0?"+":""}${fmtMoney0(endDiff)}).`;
+
+      toast("Scenario simulated");
+    }
+
+    function setSample(){
+      $("startingBalance").value = 24000;
+      $("weeklyRevenue").value = 8800;
+      $("weeklyExpenses").value = 8200;
+      $("revenueVol").value = "0.12";
+      $("invoiceDelay").value = "2";
+      $("vendorFlex").value = "0.10";
+      $("minimumBuffer").value = 9000;
+      toast("Sample data loaded");
+      run();
+    }
+
+    function randomize(){
+      const starting = Math.round((12000 + Math.random()*52000)/100)*100;
+      const rev = Math.round((4500 + Math.random()*16000)/100)*100;
+      const exp = Math.round((4200 + Math.random()*17000)/100)*100;
+      const vols = ["0.05","0.12","0.22"];
+      const delays = ["0","1","2","3","4"];
+      const flex = ["0","0.10","0.18"];
+
+      $("startingBalance").value = starting;
+      $("weeklyRevenue").value = rev;
+      $("weeklyExpenses").value = exp;
+      $("revenueVol").value = vols[Math.floor(Math.random()*vols.length)];
+      $("invoiceDelay").value = delays[Math.floor(Math.random()*delays.length)];
+      $("vendorFlex").value = flex[Math.floor(Math.random()*flex.length)];
+      $("minimumBuffer").value = Math.round((5000 + Math.random()*15000)/100)*100;
+
+      toast("Randomized inputs");
+      run();
+    }
+
+    function resetAll(){
+      ["startingBalance","weeklyRevenue","weeklyExpenses","minimumBuffer"].forEach(id => $(id).value = "");
+      $("revenueVol").value = "0.12";
+      $("invoiceDelay").value = "2";
+      $("vendorFlex").value = "0.10";
+      $("insights").innerHTML = "";
+      $("bars2").innerHTML = "";
+      $("decisionTitle").textContent = "—";
+      $("riskScore").textContent = "—";
+      $("decisionWhy").textContent = "—";
+      $("resultsSub").textContent = "Run the forecast to visualize outcomes.";
+      $("actionNote").textContent = "";
+      window.__lastModel = null;
+      updateHeroMetrics(null);
+      $("bars").innerHTML = "";
+      toast("Reset");
+    }
+
+    // ---------- Modal ----------
+    function openModal(){
+      $("modalOverlay").style.display = "flex";
+    }
+    function closeModal(){
+      $("modalOverlay").style.display = "none";
+    }
+
+    // ---------- Wire up ----------
+    $("year").textContent = new Date().getFullYear();
+
+    $("runBtn").addEventListener("click", run);
+    $("simulateActionBtn").addEventListener("click", simulateAction);
+    $("fillSampleBtn").addEventListener("click", setSample);
+    $("randomizeBtn").addEventListener("click", randomize);
+    $("resetBtn").addEventListener("click", resetAll);
+
+    $("copySummaryBtn").addEventListener("click", () => {
+      const m = window.__lastModel;
+      if (!m){ toast("Run a forecast first."); return; }
+      const txt = [
+        "LedgerLift Forecast Summary (Toy Demo)",
+        `Risk score: ${m.riskScore}/100`,
+        `Decision: ${m.action}`,
+        `Projected low: ${fmtMoney0(m.minBal)}`,
+        `Projected end: ${fmtMoney0(m.endBal)}`,
+        "",
+        "Rationale:",
+        ...m.why.map(s => "- " + s)
+      ].join("\n");
+      copyText(txt);
+    });
+
+    $("contactBtn").addEventListener("click", () => {
+      toast("Sales inbox: sales@ledgerlift.example (demo)");
+    });
+
+    // Run on Enter
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Enter"){
+        const active = document.activeElement;
+        if (active && (active.tagName === "INPUT" || active.tagName === "SELECT")){
+          run();
+        }
+      }
+      if (e.key === "Escape"){
+        closeModal();
+      }
+    });
+
+    $("openModalBtn").addEventListener("click", openModal);
+    $("closeModalBtn").addEventListener("click", closeModal);
+    $("modalOverlay").addEventListener("click", (e) => {
+      if (e.target === $("modalOverlay")) closeModal();
+    });
+
+    $("copyOnelinerBtn").addEventListener("click", () => {
+      copyText("LedgerLift is an explainable AI cash-flow co-pilot for small businesses that predicts danger weeks and recommends actions aligned to your cash policy.");
+    });
+
+    // Initialize hero metrics to placeholders + small initial chart
+    updateHeroMetrics(null);
+    // Render empty bars placeholders for visual polish
+    const placeholder = Array.from({length: 12}, (_,i) => (i%3===0? 1200 : i%3===1 ? -900 : 600));
+    renderBars($("bars"), placeholder, { labelsPrefix:"P", formatter:(v)=>Math.round(v).toLocaleString(), valuePrefix:"$", showValues:true, baseline:0 });
+  </script>
+</body>
+</html>
